@@ -549,7 +549,7 @@ export function MailboxManagement({ teamId }: MailboxManagementProps) {
                           <AlertDialogHeader>
                             <AlertDialogTitle>确认删除</AlertDialogTitle>
                             <AlertDialogDescription>
-                              确定要删除邮箱 "{mailbox.email}" 吗？此操作不可撤销。
+                              确定要删除邮箱 &quot;{mailbox.email}&quot; 吗？此操作不可撤销。
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -703,7 +703,7 @@ export function MailboxManagement({ teamId }: MailboxManagementProps) {
           <DialogHeader>
             <DialogTitle>重置密码</DialogTitle>
             <DialogDescription>
-              为邮箱 "{selectedMailbox?.email}" 设置新密码
+              为邮箱 &quot;{selectedMailbox?.email}&quot; 设置新密码
             </DialogDescription>
           </DialogHeader>
           

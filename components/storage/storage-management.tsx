@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
   Tabs,
   TabsContent,
   TabsList,
-  TabsItem,
+  TabsTrigger,
 } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -108,7 +108,7 @@ export function StorageManagement() {
   const [cleanupResult, setCleanupResult] = useState<CleanupResult | null>(null);
 
   // 加载存储统计
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -138,7 +138,7 @@ export function StorageManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedPeriod, selectedMailbox]);
 
   // 执行清理
   const performCleanup = async (dryRun: boolean = true) => {
@@ -194,7 +194,7 @@ export function StorageManagement() {
 
   useEffect(() => {
     loadStats();
-  }, [selectedPeriod, selectedMailbox]);
+  }, [loadStats]);
 
   if (loading) {
     return (
@@ -311,10 +311,10 @@ export function StorageManagement() {
 
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
-          <TabsItem value="overview">概览</TabsItem>
-          <TabsItem value="distribution">分布统计</TabsItem>
-          <TabsItem value="performance">性能指标</TabsItem>
-          <TabsItem value="cleanup">清理管理</TabsItem>
+          <TabsTrigger value="overview">概览</TabsTrigger>
+          <TabsTrigger value="distribution">分布统计</TabsTrigger>
+          <TabsTrigger value="performance">性能指标</TabsTrigger>
+          <TabsTrigger value="cleanup">清理管理</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">

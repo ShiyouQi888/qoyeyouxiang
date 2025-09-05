@@ -15,9 +15,9 @@ const resetPasswordSchema = z.object({
 });
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 /**
@@ -29,14 +29,15 @@ export async function POST(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
 
-    const mailboxId = params.id;
+    const resolvedParams = await params;
+    const mailboxId = resolvedParams.id;
     if (!mailboxId) {
       return NextResponse.json(
         { error: '邮箱ID不能为空' },
@@ -54,7 +55,7 @@ export async function POST(
     }
 
     // 检查权限 - 只能重置自己团队的邮箱密码
-    const teamId = session.user.teamId;
+    const teamId = (session.user as any).teamId;
     if (existingMailbox.teamId !== teamId) {
       return NextResponse.json(
         { error: '无权重置此邮箱密码' },
@@ -67,14 +68,11 @@ export async function POST(
     const validatedData = resetPasswordSchema.parse(body);
 
     // 重置密码
-    const result = await mailboxService.resetPassword(
-      mailboxId,
-      validatedData.newPassword
-    );
+    const newPassword = await mailboxService.resetPassword(mailboxId);
 
     return NextResponse.json({
       success: true,
-      data: result,
+      data: { newPassword },
       message: '密码重置成功'
     });
   } catch (error) {
@@ -84,7 +82,7 @@ export async function POST(
       return NextResponse.json(
         { 
           error: '请求数据无效',
-          details: error.errors
+          details: error.issues
         },
         { status: 400 }
       );

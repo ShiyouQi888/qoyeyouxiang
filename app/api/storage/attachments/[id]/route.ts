@@ -5,9 +5,9 @@ import { authOptions } from '@/lib/auth';
 import { emailStorageService } from '@/lib/storage/email-storage';
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 /**
@@ -18,6 +18,8 @@ export async function GET(
   { params }: RouteParams
 ) {
   try {
+    const resolvedParams = await params;
+    
     // 验证用户会话
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -43,7 +45,7 @@ export async function GET(
 
     // 检索附件
     const attachment = await emailStorageService.retrieveAttachment(
-      params.id,
+      resolvedParams.id,
       teamId,
       mailboxId,
       emailId
@@ -96,6 +98,8 @@ export async function DELETE(
   { params }: RouteParams
 ) {
   try {
+    const resolvedParams = await params;
+    
     // 验证用户会话
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -120,7 +124,7 @@ export async function DELETE(
 
     // 删除附件
     const success = await emailStorageService.deleteAttachment(
-      params.id,
+      resolvedParams.id,
       teamId,
       mailboxId,
       emailId

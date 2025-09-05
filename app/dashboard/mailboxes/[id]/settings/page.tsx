@@ -11,9 +11,9 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export const metadata: Metadata = {
@@ -35,6 +35,8 @@ async function getMailboxInfo(id: string) {
 }
 
 export default async function MailboxSettingsPage({ params }: PageProps) {
+  const resolvedParams = await params;
+  
   // 验证用户会话
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -42,7 +44,7 @@ export default async function MailboxSettingsPage({ params }: PageProps) {
   }
 
   // 获取邮箱信息
-  const mailbox = await getMailboxInfo(params.id);
+  const mailbox = await getMailboxInfo(resolvedParams.id);
   if (!mailbox) {
     notFound();
   }
@@ -63,7 +65,7 @@ export default async function MailboxSettingsPage({ params }: PageProps) {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href={`/dashboard/mailboxes/${params.id}`}>
+                <BreadcrumbLink href={`/dashboard/mailboxes/${resolvedParams.id}`}>
                   {mailbox.displayName}
                 </BreadcrumbLink>
               </BreadcrumbItem>
@@ -85,7 +87,7 @@ export default async function MailboxSettingsPage({ params }: PageProps) {
         </div>
         
         <Button variant="outline" asChild>
-          <Link href={`/dashboard/mailboxes/${params.id}`}>
+          <Link href={`/dashboard/mailboxes/${resolvedParams.id}`}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             返回邮箱
           </Link>
@@ -120,7 +122,7 @@ export default async function MailboxSettingsPage({ params }: PageProps) {
       </Card>
 
       {/* 邮箱设置组件 */}
-      <MailboxSettings mailboxId={params.id} />
+      <MailboxSettings mailboxId={resolvedParams.id} />
 
       {/* 帮助信息 */}
       <Card>

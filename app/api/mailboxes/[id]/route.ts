@@ -21,9 +21,9 @@ const updateMailboxSchema = z.object({
 });
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 /**
@@ -35,14 +35,15 @@ export async function GET(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
 
-    const mailboxId = params.id;
+    const resolvedParams = await params;
+    const mailboxId = resolvedParams.id;
     if (!mailboxId) {
       return NextResponse.json(
         { error: '邮箱ID不能为空' },
@@ -60,7 +61,7 @@ export async function GET(
     }
 
     // 检查权限 - 只能访问自己团队的邮箱
-    const teamId = session.user.teamId;
+    const teamId = (session.user as any).teamId;
     if (mailbox.teamId !== teamId) {
       return NextResponse.json(
         { error: '无权访问此邮箱' },
@@ -90,14 +91,15 @@ export async function PUT(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
 
-    const mailboxId = params.id;
+    const resolvedParams = await params;
+    const mailboxId = resolvedParams.id;
     if (!mailboxId) {
       return NextResponse.json(
         { error: '邮箱ID不能为空' },
@@ -115,7 +117,7 @@ export async function PUT(
     }
 
     // 检查权限
-    const teamId = session.user.teamId;
+    const teamId = (session.user as any).teamId;
     if (existingMailbox.teamId !== teamId) {
       return NextResponse.json(
         { error: '无权修改此邮箱' },
@@ -129,8 +131,7 @@ export async function PUT(
 
     // 更新邮箱
     const updateRequest: UpdateMailboxRequest = {
-      ...validatedData,
-      updatedBy: session.user.id
+      ...validatedData
     };
 
     const updatedMailbox = await mailboxService.updateMailbox(mailboxId, updateRequest);
@@ -145,9 +146,9 @@ export async function PUT(
     
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { 
+        {
           error: '请求数据无效',
-          details: error.errors
+          details: error.issues
         },
         { status: 400 }
       );
@@ -176,14 +177,15 @@ export async function DELETE(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
 
-    const mailboxId = params.id;
+    const resolvedParams = await params;
+    const mailboxId = resolvedParams.id;
     if (!mailboxId) {
       return NextResponse.json(
         { error: '邮箱ID不能为空' },
@@ -201,7 +203,7 @@ export async function DELETE(
     }
 
     // 检查权限
-    const teamId = session.user.teamId;
+    const teamId = (session.user as any).teamId;
     if (existingMailbox.teamId !== teamId) {
       return NextResponse.json(
         { error: '无权删除此邮箱' },

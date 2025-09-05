@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
   Tabs,
   TabsContent,
   TabsList,
-  TabsItem,
+  TabsTrigger,
 } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -173,7 +173,7 @@ export function MailboxSettings({ mailboxId, onSettingsChange }: MailboxSettings
   const [editingFilter, setEditingFilter] = useState<any>(null);
 
   // 加载设置
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/mailboxes/${mailboxId}/settings`, {
@@ -192,7 +192,7 @@ export function MailboxSettings({ mailboxId, onSettingsChange }: MailboxSettings
     } finally {
       setLoading(false);
     }
-  };
+  }, [mailboxId, settings]);
 
   // 保存设置
   const saveSettings = async () => {
@@ -277,7 +277,7 @@ export function MailboxSettings({ mailboxId, onSettingsChange }: MailboxSettings
 
   useEffect(() => {
     loadSettings();
-  }, [mailboxId]);
+  }, [loadSettings]);
 
   if (loading) {
     return (
@@ -308,12 +308,12 @@ export function MailboxSettings({ mailboxId, onSettingsChange }: MailboxSettings
 
       <Tabs defaultValue="general" className="space-y-6">
         <TabsList className="grid w-full grid-cols-6">
-          <TabsItem value="general">常规</TabsItem>
-          <TabsItem value="signature">签名</TabsItem>
-          <TabsItem value="auto-reply">自动回复</TabsItem>
-          <TabsItem value="forwarding">转发</TabsItem>
-          <TabsItem value="filters">过滤规则</TabsItem>
-          <TabsItem value="advanced">高级</TabsItem>
+          <TabsTrigger value="general">常规</TabsTrigger>
+              <TabsTrigger value="signature">签名</TabsTrigger>
+              <TabsTrigger value="auto-reply">自动回复</TabsTrigger>
+              <TabsTrigger value="forwarding">转发</TabsTrigger>
+              <TabsTrigger value="filters">过滤规则</TabsTrigger>
+              <TabsTrigger value="advanced">高级</TabsTrigger>
         </TabsList>
 
         {/* 常规设置 */}

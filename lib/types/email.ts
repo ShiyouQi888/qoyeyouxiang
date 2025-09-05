@@ -193,6 +193,13 @@ export interface CreateMailboxRequest {
   storageQuotaMb?: number;
 }
 
+export interface UpdateMailboxRequest {
+  displayName?: string;
+  password?: string;
+  storageQuotaMb?: number;
+  isActive?: boolean;
+}
+
 export interface SendEmailRequest {
   to: EmailAddress[];
   cc?: EmailAddress[];

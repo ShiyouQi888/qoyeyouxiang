@@ -5,9 +5,9 @@ import { authOptions } from '@/lib/auth';
 import { z } from 'zod';
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 // 邮箱设置验证模式
@@ -82,9 +82,11 @@ export async function GET(
   { params }: RouteParams
 ) {
   try {
+    const resolvedParams = await params;
+    
     // 验证用户会话
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
@@ -160,9 +162,11 @@ export async function PUT(
   { params }: RouteParams
 ) {
   try {
+    const resolvedParams = await params;
+    
     // 验证用户会话
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
@@ -283,9 +287,11 @@ export async function POST(
   { params }: RouteParams
 ) {
   try {
+    const resolvedParams = await params;
+    
     // 验证用户会话
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user || !(session.user as any).id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
@@ -307,7 +313,7 @@ export async function POST(
 
     if (action === 'reset') {
       // 重置为默认设置
-      console.log('Resetting mailbox settings for:', params.id);
+      console.log('Resetting mailbox settings for:', resolvedParams.id);
       
       return NextResponse.json({
         success: true,
