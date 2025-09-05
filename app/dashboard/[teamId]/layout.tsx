@@ -2,7 +2,7 @@
 
 import SidebarLayout, { SidebarItem } from "@/components/sidebar-layout";
 import { SelectedTeamSwitcher, useUser } from "@stackframe/stack";
-import { BadgePercent, BarChart4, Columns3, Globe, Locate, Settings2, ShoppingBag, ShoppingCart, Users } from "lucide-react";
+import { BadgePercent, BarChart4, Columns3, Globe, Locate, Settings2, ShoppingBag, ShoppingCart, Users, Mail, Inbox, Send, Archive, Database } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
 const navigationItems: SidebarItem[] = [
@@ -10,6 +10,28 @@ const navigationItems: SidebarItem[] = [
     name: "Overview",
     href: "/",
     icon: Globe,
+    type: "item",
+  },
+  {
+    type: 'label',
+    name: 'Email System',
+  },
+  {
+    name: "Mailboxes",
+    href: "/mailboxes",
+    icon: Inbox,
+    type: "item",
+  },
+  {
+    name: "Domains",
+    href: "/domains",
+    icon: Mail,
+    type: "item",
+  },
+  {
+    name: "Email Storage",
+    href: "/storage",
+    icon: Database,
     type: "item",
   },
   {
